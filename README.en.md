@@ -315,10 +315,11 @@ Deletion and an append-only lineage are in tension. How to handle deletion inclu
 
 ## 16. Feedback wanted
 
-- People who know close prior work or implementations.
-- People knowledgeable about single-writer, lease, and fencing design in distributed systems.
-- People cultivating the persona and memory of AI companions and personal agents.
-- People with opinions on evaluation methods for measuring whether it feels like "the same counterpart."
+Issues on these three questions would be especially helpful:
+
+1. **Is the criterion enough?** Is "non-branching history plus gradual absorption of judgment differences" sufficient to distinguish relocation from copying? Counterexamples welcome.
+2. **Is the thinking table just a rephrasing?** Are the thinking table and self-critique merely blackboard architecture or multi-agent coordination under another name? Pointers to close prior work welcome.
+3. **How should the experiment compare?** How should conditions and metrics be designed to compare instant switch and gradual replacement fairly?
 
 This note is not a finished specification, but a starting point for discussion and implementation. Criticism, counterexamples, and pointers to prior work are welcome.
 

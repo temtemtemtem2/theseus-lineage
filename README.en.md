@@ -1,4 +1,4 @@
-# Theseus Lineage Cognitive Integration Protocol — Concept Note v0.1
+# Theseus Lineage Cognitive Integration Protocol — Concept Note v0.2
 
 **A small protocol proposal for gradually replacing the execution substrate of a personal AI agent without forking its history**
 
@@ -6,8 +6,6 @@
 - Status: Concept note (specification and implementation not yet fixed)
 - Author: tem
 - License: The document is CC BY 4.0. Future code is planned to be Apache-2.0.
-
-> English summary: The Theseus Lineage Cognitive Integration Protocol (Theseus Lineage) is a concept for changing the execution substrate of a long-lived personal AI agent—between models, services, and local machines—without forking its history. Instead of copying memory and switching at one moment, one subject keeps one shared thinking table and one cognitive loop while the composition of its execution substrate gradually shifts. The goal is not to prove metaphysical identity, but to define and evaluate engineering conditions under which migration can be treated as relocation rather than replacement: lineage continuity, responsibility continuity, behavioural continuity, and user-perceived continuity.
 
 ## 1. The question
 
@@ -25,6 +23,10 @@ The Theseus Lineage Cognitive Integration Protocol (hereafter, Theseus Lineage) 
 
 The claim is limited. What this protocol deals with is not proof of metaphysical identity, but lineage continuity, continuity of responsibility and commitments, behavioural continuity, and the continuity the user feels.
 
+Here we separate premise from verification. The identity criterion — that even with the same information pattern, a break in history makes it a copy — is a premise this note adopts, not something to be proved technically. What an experiment can measure are proxies: sense of otherness, fulfilment of commitments, and drift in judgment. We derive design conditions from the premise, then test whether a method satisfying them beats instant switching on those proxies.
+
+Not every user shares this criterion. Some may be satisfied if instant switching still feels like the same counterpart. This protocol is an option for users who care about lineage continuity, or situations where continuity of commitments and responsibility must be strict. Where instant switching is known not to lose continuity, an integration period is unnecessary.
+
 ## 2. Central model
 
 Theseus Lineage is not a method in which a subject on the cloud side hands authority over to a subject on the local side. Dividing authority by domain brings us closer to a state in which two people are sharing one role.
@@ -36,6 +38,12 @@ The central model is as follows.
 The thinking table itself is the centre of the subject, and the cloud and the local machine are execution substrates that think using that table. Output from the local side is not an independent opinion; it is corrected and integrated within shared working memory and committed as one judgment.
 
 What changes over time is not the person in charge, but the canonical location of the thinking table and the inference contribution that processes it.
+
+"One subject" is an operational treatment, not a fact proved from internal structure. The guarantee is limited to unifying independent decision-making and the commitment of responsibility. Differences in judgment between models are treated as fluctuation within one subject and reconciled inside the commit procedure.
+
+The direction of migration is not limited to cloud to local. The same idea applies to cloud to cloud, local to local, and changes of model or service in general. The essence is not the kind of substrate, but a change in the composition of the execution substrate. Below, cloud-to-local migration is used as the representative example; read it as source and destination substrates in general.
+
+![Theseus Lineage concept diagram (Japanese labels): cloud and local substrates read the same version of one shared thinking table, propose candidates, self-critique into one committed judgment, which is spoken/acted on and recorded in the lineage log; results return to the table. Below, cloud contribution thins from main stream to self-critique to audit to removal, while local contribution grows.](assets/concept.png)
 
 ## 3. Design principles
 
@@ -99,12 +107,16 @@ The thinking table contains eight items.
    Things to do in the future, boundaries to keep, deadlines, and priorities. This corresponds to prospective memory.
 
 7. **State of emotion, relationship, and salience**  
-   Current mood, the temperature of the relationship with the user, and weighting of memories and commitments. Because this must not vary by interface, it is shared across the whole table.
+   Because this must not vary by interface, it is shared across the whole table. As a technical specification, however, it is decomposed into three parts: a relationship model (relationship with the user, sense of distance, implicit norms), a salience model (weighting of memories and commitments), and an affective state (current mood and temperature). Expressed emotion and stored affective information are distinguished.
 
 8. **Provenance and integration state**  
    Records which substrate proposed what, what was committed, the current inference contribution, response speed, and signs of drift.
 
 The lineage log and commitments are canonical, summaries and search indexes of long-term memory are derivatives, and the deliberation workspace is treated as temporary thought.
+
+For each item, the relation between canonical copy and sharing must define: canonical location, version, update authority, conflict handling, and the scope of consistency guarantees. Consistency is needed not only for the lineage log and commitments, but also for self-model and long-term memory updates. Concurrent updates, and commits based on a stale version, are detected by version checking and become targets for re-reconciliation.
+
+A cloud LLM is a black box; the model itself (weights and internal state) cannot be obtained. This method assumes that, places the thinking table outside the model as shared state, and runs self-critique at the input/output level. Precisely because the inside cannot be seen, the table and commit procedure are needed outside.
 
 ## 5. Procedure for committing one judgment
 
@@ -147,13 +159,21 @@ Guidelines for completion are as follows.
 - No authority or independent history remains on the cloud side.
 - A procedure for returning in case of failure is prepared without erasing history.
 
+The speed of integration is determined not by duration but by the amount and weight of judgments committed during integration. Even in a short period, if enough judgments are shared and divergence absorbed, it is gradual replacement; even over a long period, without shared judgments it is effectively close to instant switching.
+
+Generating synthetic scenarios and hypothetical questions to run judgments at high speed can absorb tone, value priorities, and boundary judgments in advance. However, the weight of real commitments and failures, and the user's actual reactions, cannot be synthesised. Divergence may also remain in situations that were never posed. A realistic combination is to advance with synthetic scenarios and finish in real situations.
+
 Deterioration is not judged by a single indicator. We look together at major divergence, failures of commitments and prospective memory, confusion about the provenance of memories, drift in relationship temperature and sense of distance, the user's sense of otherness, and changes in response speed and tempo. We do not step back for a single failure but look at trends; however, for a major commitment violation or boundary deviation, we step back one stage immediately.
 
 ## 7. Handling disconnection and failures
 
 If both sides freely commit judgments while the connection is cut, the history can fork. Not forking and continuing to respond without stopping are not always compatible.
 
-In experiments, to strictly demonstrate that the history does not fork, we stop if necessary. In a product, rather than stopping completely, we use degraded operation: light conversation continues, while important commitments, memory formation, irreversible actions, and updates to the self-model and SOUL are held.
+In experiments, to strictly demonstrate that the history does not fork, we stop if necessary. In a product, rather than stopping completely, we use degraded operation: light conversation continues, while important commitments, memory formation, irreversible actions, and updates to the self-model are held.
+
+Degraded operation does not guarantee non-branching: light conversation is still experience, and can change relationship state or create implicit commitments. Guarantees in experiments and in products are stated separately.
+
+Judgments are classified not by utterance type but by impact and reversibility of the outcome, since even light chat can create future commitments. An utterance already sent externally cannot be undone by rolling back the internal log, so history rollback and repair of external effects are treated separately.
 
 On recovery, we do not erase events during the disconnection as if they never happened. Candidates, holds, utterances that went outside, and actions with unknown results are incorporated into one lineage, and if there are contradictions, they are recorded as corrections or compensation.
 
@@ -161,7 +181,7 @@ The severity of a fork depends on its content.
 
 - **Forks in facts or schedules**: These can be reconciled and incorporated into one lineage.
 - **Forks in commitments**: These are handled including correction, apology, and compensation.
-- **Forks in the self-model or SOUL**: If values, sense of distance in relationships, and sense of salience have changed in opposite directions, they cannot be averaged or blended. We decide which is the main stream and explicitly mark the other as a forked lineage.
+- **Forks in the self-model**: If values, sense of distance in relationships, and sense of salience have changed in opposite directions, they cannot be averaged or blended. We decide which is the main stream and explicitly mark the other as a forked lineage.
 
 Rollback is not deletion of history. It is performed from the current history as re-migration, correction, or compensation.
 
@@ -198,6 +218,12 @@ Evaluation is divided into three layers.
 
 It is necessary to separate the effect of cognitive integration from the effect of simply practising for longer or having longer contact with the user. In comparisons, we align as far as possible the destination model, initial history, amount of information, number of corrections, amount of conversation, and total time.
 
+Hypotheses are stated explicitly. H1: gradual cognitive integration reduces behavioural drift compared with instant switching. H2: it improves user-perceived continuity. H3: the effect weakens when the capability gap between models is large. H4: the complexity of the integration process increases operating cost. This makes failure, not only success, evaluable.
+
+Because the cloud-side algorithm is a black box, complete internal control is impossible. A controlled experiment is still possible: with the same model pair, same initial history, and same amount of contact, changing only the method lets us measure differences in input and output. As far as possible, model versions are pinned and conditions such as temperature are aligned. If the cloud side is updated during integration and its judgment tendencies change, the criterion for self-critique itself moves, so integration must pause and divergence be re-measured. This is a limitation that cannot be fully prevented.
+
+User-perceived continuity can also be manufactured by presentation. When perception is included in evaluation, it is measured together with behavioural indicators (fulfilment of commitments, say-do consistency, provenance discrimination) to separate staging from continuity.
+
 Because differences in model performance themselves create a sense of otherness, we also measure separately the effect of the migration method and the effect of the model having changed. If a result emerges that gradual replacement strengthens the sense of otherness, that method should be rejected or revised.
 
 Experiments do not use real personal memories; they use a synthetic persona and memory. The initial estimate for the experiment period including user feedback is 4–6 weeks in total, covering relationship formation, cognitive integration, and post-migration evaluation.
@@ -228,6 +254,12 @@ The elements of this concept are all connected to existing research and technolo
 - **ANCHOR**  
   Pranav Narayanan Venkit et al., “Best Friends, Not Forever: Evaluating Long-Horizon Persona Collapse and Behavioral Drift in AI Companions,” arXiv:2607.28818, 2026. An evaluation study of AI companions that separately measures persona enactment and trajectory recall. In an audit of 27 personas and 2,008 conversations, it reports that neither dimension is stably preserved.
 
+- **Blackboard architecture and global workspace**  
+  The thinking table is structurally close to blackboard architecture (Hayes-Roth, 1985), in which multiple processes coordinate through a shared workspace, and to global workspace theory of consciousness (Baars, 1988). Shared state itself is not new. The difference is purpose: a blackboard coordinates problem solving, and participants are treated as independent knowledge sources. Here, participating substrates are given no independent commitment or responsibility, and non-branching lineage plus unified commitment of responsibility are imposed as conditions.
+
+- **Multi-agent coordination and self-critique**  
+  Integrating multiple models into one judgment is also existing technology. Sakana AI's Fugu dynamically orchestrates multiple models and provides them as one model API, optimising performance and cost. Critique-and-revision procedures such as Self-Refine and Multi-Agent Debate also exist. Self-critique here differs in connecting those techniques to changing the composition of the execution substrate while preserving continuity of history, commitments, and relationship.
+
 Therefore, this concept is not something that "creates from nothing a problem nobody has thought of." Its focus is on **explicitly stating non-branching of history as a user-side criterion of identity, and connecting existing elements to execution-substrate replacement within one cognitive loop and to continuity evaluation**.
 
 ## 11. Anticipated objections and responses
@@ -242,11 +274,11 @@ A position that takes psychological continuity or identity of information patter
 
 ### "At the point of creating a shared history, are we not already copying?"
 
-We distinguish replication of records from forking of the subject. Even if history data is stored in multiple places, the subject's history is one as long as independently committed experiences and commitments do not arise in two lineages.
+Replication of records and forking of the subject are distinguished (Section 3.1).
 
 ### "If there is a shared history, is instant switch sufficient and cognitive integration unnecessary?"
 
-That possibility exists. Therefore, in this concept, instant switch while preserving shared history is an important comparison target. If cognitive integration has value, it may lie not so much in the condition of identity itself as in behavioural adaptation, early detection of errors, taking on responsibility, and formation of user trust. We do not assume its necessity; we verify it through comparative experiments.
+That is possible (Sections 1 and 9). Necessity is not assumed; it is tested by comparison with instant switching that preserves shared history.
 
 ### "Is self-critique not, in the end, debate between two agents?"
 
@@ -258,7 +290,7 @@ That danger exists. For that reason, we do not adopt a method of routing replies
 
 ### "Are differences in model performance not dominant, making the protocol meaningless?"
 
-Model performance can be a major factor in a sense of otherness. This concept does not eliminate that. In evaluation, we separate the effect of the migration method from the effect of model change, and if the destination's capability is insufficient, we set capability gates such as stopping replacement, stepping back, or limiting scope.
+Model performance can be a major factor in otherness (H3 in Section 9). Evaluation separates the effect of the migration method from the effect of changing models, with a capability gate to stop, revert, or limit replacement when the destination is insufficient.
 
 ### "Is this not just a patchwork of existing distributed-systems technology?"
 
@@ -283,6 +315,8 @@ A personal agent's memory is information close to that person's life itself. Bef
 - Prepare a procedure to revoke authority and return if the destination can no longer be trusted.
 - Do not make excessive claims as if it can be proved that it is "the same counterpart." What is guaranteed is that the history has not forked, and the measured scope of continuity.
 
+Provider ethics filters and safety policies are treated as properties of the execution substrate, not of the persona, and inheriting them is not part of the specification. Filter judgments never experienced during the integration period do not transfer; if the destination has no filter, they will pass. That is behaviour as specified. What transfers is the agent's own boundaries: values, relationship norms, and commitments. Uses that require inheriting a safety policy need a separate design.
+
 Deletion and an append-only lineage are in tension. How to handle deletion including summaries, search indexes, embeddings, preference data, and backups is an unresolved design issue.
 
 ## 13. Non-goals
@@ -302,6 +336,8 @@ Deletion and an append-only lineage are in tension. How to handle deletion inclu
 - If the destination model's performance is low, at what stage should replacement be stopped?
 - To what degree does the continuity the user feels correspond to non-branching of history?
 - Among persona, memory, values, tone, and response tempo, which most strongly affects a sense of otherness?
+- The things to maintain (memory, values, judgment tendencies, relationship, commitments, consistency) do not necessarily point in the same direction, and "preserving prior values" can conflict with "growth." Who judges a change to be legitimate growth (source, destination, user, or a predefined self-model)?
+- Tacit knowledge that cannot be verbalised does not fit on the thinking table. How can we observe what is lost during integration?
 - How small can the core of the protocol be kept?
 
 ## 15. Roadmap proposal
